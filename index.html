@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2742">
+<title>LIFE IS STRANGE: The Butterfly Effect of Interest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#a9d6f5;--sky2:#d6ecfa;--navy:#0f2742;--navy2:#1c4066;--navy3:#2d5f8f;
+  --cream:#f5ecd3;--paper:#fbf4de;--ink:#1d2b3f;--orange:#f08a3c;--teal:#2e9c7a;--red:#c8453b;
+  --hand:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive;
+  --type:'Special Elite','Courier New',monospace;
+  --body:'Lora',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0d2038;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+#app{position:fixed;inset:0;overflow:hidden;background:#0d2038}
+#bg{position:absolute;inset:0;z-index:0;filter:saturate(.92) contrast(1.05) sepia(.1)}
+#bg svg{width:100%;height:100%;display:block}
+#bg.fadeb{animation:fadein .9s ease both}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(13,32,56,.25),rgba(13,32,56,.45));pointer-events:none}
+.rays{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s;
+  background:conic-gradient(from 200deg at 66% 62%,transparent 0 10deg,rgba(255,226,170,.16) 14deg,transparent 22deg,rgba(255,226,170,.12) 30deg,transparent 40deg,rgba(255,226,170,.14) 50deg,transparent 62deg 360deg);
+  mix-blend-mode:screen;animation:rayspin 14s ease-in-out infinite alternate}
+.rays.on{opacity:1}
+#rain{position:absolute;inset:0;z-index:2;pointer-events:none;width:100%;height:100%}
+#bflies{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.bf{position:absolute;left:0;top:0;will-change:transform,opacity;filter:drop-shadow(0 0 6px rgba(120,190,255,.7))}
+.bf svg{width:100%;height:100%;display:block;animation:flap .28s ease-in-out infinite alternate;transform-origin:center}
+.grain{position:absolute;inset:-50%;z-index:90;pointer-events:none;opacity:.11;animation:grain 1s steps(6) infinite}
+.vig{position:absolute;inset:0;z-index:91;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,14,28,.6) 100%)}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:50;display:none;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 112px 8px 12px;background:linear-gradient(rgba(10,26,46,.92),rgba(10,26,46,0));color:var(--cream);font-family:var(--type);font-size:.85rem}
+body.ingame #hud{display:flex}
+#hChap{flex:1;text-align:center;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hright{display:flex;align-items:center;gap:8px}
+.hbtn{background:rgba(245,236,211,.12);border:1px solid rgba(245,236,211,.5);color:var(--cream);padding:5px 10px;border-radius:4px;font-family:var(--type);font-size:.8rem}
+.hbtn:hover{background:rgba(240,138,60,.35)}
+#hScore,#hRew{white-space:nowrap}
+#audioBox{position:fixed;top:8px;right:10px;z-index:55;display:flex;gap:6px}
+.round{width:34px;height:34px;border-radius:50%;border:1px solid rgba(245,236,211,.6);background:rgba(13,32,56,.7);color:var(--cream);font-size:15px;line-height:1}
+.round.off{opacity:.45;text-decoration:line-through}
+.round:hover{background:var(--orange)}
+
+/* screens */
+.screen{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;padding:62px 14px 24px;z-index:5;flex-direction:column;align-items:center}
+.screen.active{display:flex;animation:fadein .7s ease both}
+.wrap{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center}
+
+/* buttons */
+.btn{background:var(--paper);color:var(--navy);border:2px solid var(--navy);font-family:var(--type);letter-spacing:.08em;text-transform:uppercase;
+  padding:.8rem 1.5rem;border-radius:4px;box-shadow:4px 4px 0 var(--navy);transition:transform .12s,box-shadow .12s,background .2s;font-size:1rem}
+.btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--navy);background:#fff}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--navy)}
+.btn.primary{background:var(--orange);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.primary:hover:not(:disabled){background:#ff9b4f}
+.btn.small{padding:.5rem .9rem;font-size:.85rem;box-shadow:3px 3px 0 var(--navy)}
+.btn.blue{background:var(--navy2);color:var(--cream)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+/* menu */
+#menu .wrap{text-align:center;gap:6px}
+.kicker{font-family:var(--hand);font-size:clamp(1.3rem,3.4vw,1.9rem);color:var(--sky2);letter-spacing:.06em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.title{position:relative;font-family:var(--type);font-size:clamp(2.4rem,10.5vw,6.2rem);letter-spacing:.07em;line-height:1;color:#fff;
+  text-shadow:0 4px 0 rgba(15,39,66,.7),0 0 38px rgba(169,214,245,.55);margin:6px 0}
+.title::before,.title::after{content:attr(data-t);position:absolute;left:0;right:0;top:0;pointer-events:none;opacity:0}
+.title::before{color:#7cc4ff;animation:glitch1 6s infinite}
+.title::after{color:var(--orange);animation:glitch2 6s infinite}
+.subtitle{font-family:var(--hand);font-size:clamp(1.8rem,5.5vw,3.2rem);color:var(--orange);text-shadow:0 3px 10px rgba(0,0,0,.6);transform:rotate(-2deg);margin-bottom:22px}
+.menubtns{display:flex;flex-direction:column;gap:14px;width:min(320px,86vw)}
+.menubtns .btn{width:100%}
+.foot{margin-top:26px;font-family:var(--type);font-size:.78rem;color:var(--sky2);opacity:.85;text-shadow:0 1px 4px #000}
+
+/* paper / sheet */
+.sheet{position:relative;width:min(920px,100%);background:var(--paper);border-radius:4px 10px 10px 4px;padding:26px clamp(16px,4vw,46px);
+  box-shadow:0 12px 44px rgba(0,0,0,.5),inset 14px 0 18px -14px rgba(0,0,0,.35);border-left:12px solid var(--navy3);
+  background-image:radial-gradient(rgba(150,120,70,.08) 1px,transparent 1px);background-size:6px 6px;font-size:1.02rem;line-height:1.65}
+.sheet::before{content:"";position:absolute;top:-10px;left:30px;width:90px;height:24px;background:rgba(169,214,245,.75);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sheet h2{font-family:var(--hand);font-size:clamp(1.9rem,5vw,2.7rem);color:var(--navy);line-height:1.1;margin-bottom:6px}
+.sheet h2 small{font-size:.6em;color:var(--navy3)}
+.sheet h3{font-family:var(--type);font-size:1.05rem;color:var(--navy);margin:16px 0 6px;display:inline-block;border-bottom:3px solid var(--orange);padding-bottom:1px;font-weight:400}
+.sheet ul,.sheet ol{padding-left:1.3rem;margin:4px 0}
+.sheet li{margin:4px 0}
+.note{font-family:var(--hand);font-size:1.4rem;color:#b45f1c;line-height:1.3;margin:8px 0}
+.tip{background:rgba(240,138,60,.14);border-left:4px solid var(--orange);padding:8px 12px;margin:10px 0;font-size:.95rem;border-radius:0 6px 6px 0}
+.formula{background:#fff;border:2px dashed var(--navy);border-radius:6px;padding:10px 14px;margin:8px 0;font-family:var(--type);font-size:clamp(1.05rem,3.4vw,1.4rem);text-align:center;color:var(--navy)}
+.calc{background:rgba(169,214,245,.28);border-radius:6px;padding:10px 14px;margin:8px 0;font-family:var(--type);font-size:.95rem;line-height:1.8;overflow-x:auto}
+.calc b{color:var(--navy)}
+.step{display:flex;gap:10px;align-items:flex-start;margin:7px 0}
+.step i{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-style:normal;font-family:var(--type);display:grid;place-items:center;font-size:.85rem;margin-top:2px}
+table.t{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+table.t th,table.t td{border:1px solid rgba(15,39,66,.3);padding:6px 9px;text-align:left;vertical-align:top}
+table.t th{background:var(--navy2);color:var(--cream);font-family:var(--type);font-weight:400}
+table.t tr:nth-child(even) td{background:rgba(169,214,245,.2)}
+.tscroll{overflow-x:auto}
+.objl li{margin:10px 0;padding-left:4px}
+.objl li::marker{font-family:var(--hand);color:var(--orange);font-size:1.4em;font-weight:700}
+
+/* book */
+.book{width:min(920px,100%);display:flex;flex-direction:column;gap:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:14px}
+.tab{font-family:var(--type);padding:7px 16px;border:0;border-radius:8px 8px 0 0;background:var(--navy2);color:var(--cream);font-size:.88rem}
+.tab.on{background:var(--paper);color:var(--navy);box-shadow:inset 0 3px 0 var(--orange)}
+.book .sheet{max-height:calc(100dvh - 215px);overflow-y:auto;min-height:320px}
+.bnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.pg{font-family:var(--type);color:var(--cream);text-shadow:0 1px 4px #000}
+.flipN{animation:flipN .5s ease both}
+.flipP{animation:flipP .5s ease both}
+.banner{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(15,39,66,.93);color:var(--cream);text-align:center;border-radius:inherit;animation:bannerA 1.5s ease both;pointer-events:none}
+.banner b{display:block;font-family:var(--type);font-size:clamp(1.4rem,5vw,2.3rem);font-weight:400;letter-spacing:.1em}
+.banner span{font-family:var(--hand);font-size:clamp(1.5rem,4.4vw,2.2rem);color:var(--orange)}
+.cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.cform label{display:flex;flex-direction:column;font-family:var(--type);font-size:.82rem;color:var(--navy)}
+.cform input{margin-top:3px;padding:8px;font-family:var(--type);font-size:1rem;border:2px solid var(--navy);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+.cres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.cres div{background:#fff;border-radius:6px;padding:8px 10px;border:1px solid rgba(15,39,66,.25);font-family:var(--type);font-size:.85rem}
+.cres div b{display:block;font-size:1.05rem;color:var(--navy)}
+.cres .gap b{color:var(--orange)}
+.bar{height:7px;border-radius:4px;margin-top:3px}
+.bar.s{background:var(--navy3)}.bar.c{background:var(--orange)}
+
+/* story */
+#story{padding:0;justify-content:flex-end}
+.place{position:absolute;top:58px;left:14px;font-family:var(--type);font-size:.85rem;color:var(--cream);background:rgba(13,32,56,.7);padding:5px 11px;border-left:4px solid var(--orange);z-index:3}
+.dlg{width:min(980px,100%);margin:0 auto;background:rgba(10,26,46,.9);color:var(--cream);padding:18px clamp(14px,3vw,30px) 14px;border-top:3px solid var(--orange);
+  border-radius:10px 10px 0 0;backdrop-filter:blur(3px);box-shadow:0 -10px 40px rgba(0,0,0,.4);position:relative;z-index:3;min-height:200px;max-height:58dvh;overflow-y:auto}
+.spk{display:inline-block;font-family:var(--hand);font-size:1.7rem;color:var(--orange);line-height:1;margin-bottom:4px;min-height:1.1em}
+#dtext{font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.6;min-height:4.5em;cursor:pointer}
+#dtext.narr{font-style:italic;color:var(--sky2)}
+#choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#choices .q{font-family:var(--hand);font-size:1.5rem;color:var(--sky)}
+.chbtn{text-align:left;background:rgba(245,236,211,.1);border:2px solid var(--sky);color:var(--cream);padding:.65rem 1rem;border-radius:4px;font-family:var(--type);font-size:.98rem;animation:pop .35s ease both}
+.chbtn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.dnav{display:flex;justify-content:space-between;margin-top:12px;gap:10px}
+.dnav .btn{box-shadow:3px 3px 0 #000;border-color:#000}
+
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#qNum{font-family:var(--type);font-size:1.15rem;color:var(--navy)}
+.badge{display:inline-block;font-family:var(--type);font-size:.74rem;padding:3px 9px;border-radius:12px;background:var(--navy2);color:var(--cream);margin-left:4px}
+.badge.Mudah{background:var(--teal)}.badge.Sedang{background:var(--navy3)}.badge.Sulit{background:var(--orange)}
+.dots{display:flex;gap:6px;margin:12px 0 4px}
+.dot{flex:1;height:8px;border-radius:5px;background:rgba(15,39,66,.18);transition:background .3s}
+.dot.cur{background:var(--sky);box-shadow:0 0 0 2px var(--navy3)}
+.dot.ok{background:var(--teal)}.dot.no{background:var(--red)}
+.qloc{font-family:var(--hand);font-size:1.35rem;color:#b45f1c;margin-top:6px}
+.qtext{font-size:1.08rem;margin:6px 0 12px;line-height:1.65}
+#qOpts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:2px solid var(--navy2);border-radius:6px;padding:.65rem .9rem;transition:all .15s;font-family:var(--body);font-size:1rem;color:var(--ink)}
+.opt .l{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--navy2);color:var(--cream);display:grid;place-items:center;font-family:var(--type);font-size:.95rem}
+.opt:hover:not(:disabled){background:var(--sky2);transform:translateX(4px)}
+.opt:disabled{cursor:default}
+.opt.correct{background:rgba(46,156,122,.2);border-color:var(--teal)}
+.opt.correct .l{background:var(--teal)}
+.opt.wrong{background:rgba(200,69,59,.14);border-color:var(--red)}
+.opt.wrong .l{background:var(--red)}
+.opt.gone{opacity:.45;text-decoration:line-through}
+#qFb{margin-top:14px}
+.fbbox{border-radius:8px;padding:12px 16px;margin-bottom:10px;animation:pop .4s ease both}
+.fbbox.ok{background:rgba(46,156,122,.16);border:2px solid var(--teal)}
+.fbbox.no{background:rgba(200,69,59,.12);border:2px solid var(--red)}
+.fbbox.warn{background:rgba(240,138,60,.16);border:2px solid var(--orange)}
+.fbbox b{font-family:var(--type);font-weight:400;font-size:1.1rem}
+.pembahasan{background:#fff;border-radius:8px;border:2px solid var(--navy3);padding:10px 16px;animation:pop .4s ease both}
+.pembahasan h4{font-family:var(--type);font-weight:400;color:var(--navy);margin-bottom:4px}
+
+/* result */
+.ringbox{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--orange) calc(var(--p)*1%),rgba(15,39,66,.15) 0);display:grid;place-items:center;position:relative}
+.ring::before{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--paper)}
+.ring span{position:relative;font-family:var(--type);font-size:2.4rem;color:var(--navy)}
+.stats{display:grid;grid-template-columns:auto auto;gap:6px 18px;font-family:var(--type);font-size:1.05rem}
+.stats b{color:var(--navy);text-align:right}
+.pred{text-align:center;font-family:var(--hand);font-size:clamp(1.8rem,5vw,2.6rem);color:var(--orange);margin:6px 0}
+.review{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.review span{font-family:var(--type);font-size:.8rem;padding:3px 9px;border-radius:12px;color:#fff}
+.review .y{background:var(--teal)}.review .n{background:var(--red)}
+
+/* reflect */
+.rf{margin:14px 0}
+.rf label{display:block;font-family:var(--hand);font-size:1.45rem;color:var(--navy);line-height:1.2;margin-bottom:4px}
+.rf textarea{width:100%;min-height:90px;resize:vertical;padding:10px 12px;font-family:var(--hand);font-size:1.35rem;line-height:1.3;color:#1a3a66;
+  background:repeating-linear-gradient(transparent 0 30px,rgba(60,110,170,.25) 30px 31px),#fffdf3;border:2px solid var(--navy3);border-radius:6px}
+.rf textarea:focus{outline:3px solid rgba(240,138,60,.5)}
+.endcard{margin-top:22px;text-align:center;font-family:var(--hand);font-size:clamp(1.5rem,4.4vw,2.3rem);color:var(--navy);line-height:1.25;padding:16px;border-top:2px dashed var(--navy3);opacity:.55;transition:all .8s}
+.endcard.glow{opacity:1;color:var(--orange);text-shadow:0 0 16px rgba(240,138,60,.45);transform:scale(1.03)}
+
+/* overlays */
+#jOverlay{position:fixed;inset:0;z-index:60;display:none;background:rgba(6,16,30,.82);backdrop-filter:blur(4px);padding:56px 12px 16px;overflow-y:auto;align-items:flex-start;justify-content:center}
+#jOverlay.on{display:flex;animation:fadein .35s ease both}
+#jClose{position:fixed;top:10px;right:56px;z-index:62}
+#wipe{position:fixed;inset:0;z-index:100;pointer-events:none;opacity:0;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at center,#1c4066 0,#0a1a2e 75%)}
+#wipe.on{pointer-events:all;animation:wipeA 1s ease both}
+#wipe.on.card{animation:wipeC 2s ease both}
+#wipeTitle{font-family:var(--type);font-size:clamp(1.6rem,6vw,3.2rem);color:#fff;letter-spacing:.14em;text-transform:uppercase}
+#wipeSub{font-family:var(--hand);font-size:clamp(1.6rem,5vw,2.6rem);color:var(--orange);margin-top:6px}
+#rewindFx{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;display:grid;place-items:center;
+  background:repeating-linear-gradient(0deg,rgba(124,196,255,.18) 0 3px,transparent 3px 7px),rgba(15,60,110,.55);mix-blend-mode:normal}
+#rewindFx.on{animation:rwA 1.4s ease both}
+#rewindFx .clk{font-size:clamp(4rem,16vw,8rem);animation:spinback 1.3s linear both;filter:drop-shadow(0 0 20px #7cc4ff)}
+#rewindFx p{font-family:var(--type);color:#fff;font-size:1.6rem;letter-spacing:.2em;margin-top:6px;text-shadow:0 0 12px #7cc4ff}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);z-index:110;background:var(--navy);color:var(--cream);padding:10px 20px;border-radius:6px;border-left:5px solid var(--orange);
+  font-family:var(--type);opacity:0;transition:all .4s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* keyframes */
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.28)}}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-3%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+@keyframes rayspin{from{transform:rotate(-2deg) scale(1.05)}to{transform:rotate(2deg) scale(1.1)}}
+@keyframes glitch1{0%,92%,100%{opacity:0;transform:none}93%{opacity:.8;transform:translate(-4px,1px)}95%{opacity:.8;transform:translate(3px,-2px)}97%{opacity:0}}
+@keyframes glitch2{0%,93%,100%{opacity:0;transform:none}94%{opacity:.7;transform:translate(4px,-1px)}96%{opacity:.7;transform:translate(-3px,2px)}98%{opacity:0}}
+@keyframes wipeA{0%{opacity:0}40%,60%{opacity:1}100%{opacity:0}}
+@keyframes wipeC{0%{opacity:0}22%,78%{opacity:1}100%{opacity:0}}
+@keyframes flipN{from{opacity:0;transform:perspective(900px) rotateY(-14deg) translateX(30px)}to{opacity:1;transform:none}}
+@keyframes flipP{from{opacity:0;transform:perspective(900px) rotateY(14deg) translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes bannerA{0%{opacity:0}18%,70%{opacity:1}100%{opacity:0}}
+@keyframes rwA{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
+@keyframes spinback{from{transform:rotate(720deg)}to{transform:rotate(0)}}
+
+@media (max-width:640px){
+  .lbl{display:none}
+  #hud{padding-right:100px;font-size:.78rem}
+  .sheet{font-size:.98rem;padding:20px 14px 18px;border-left-width:8px}
+  .book .sheet{max-height:calc(100dvh - 235px)}
+  .dlg{max-height:62dvh;min-height:180px}
+  .ring{width:140px;height:140px}
+  .btn{padding:.7rem 1.1rem;font-size:.92rem}
+  .place{font-size:.75rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .grain,.rays,.title::before,.title::after{animation:none}
+}
+</style>
+</head>
+<body>
+<noscript>Aktifkan JavaScript untuk memainkan game ini.</noscript>
+<div id="app">
+  <div id="bg"></div>
+  <div class="rays" id="rays"></div>
+  <canvas id="rain"></canvas>
+  <div id="bflies"></div>
+  <div class="shade"></div>
+
+  <header id="hud">
+    <button class="hbtn" id="hMenu" title="Kembali ke menu">☰<span class="lbl"> MENU</span></button>
+    <div id="hChap"></div>
+    <div class="hright">
+      <span id="hScore">⭐ 0</span>
+      <span id="hRew" title="Time Rewind tersisa">⏪ 1</span>
+      <button class="hbtn" id="hJournal" title="Buka / tutup jurnal">📖<span class="lbl"> JURNAL</span></button>
+    </div>
+  </header>
+  <div id="audioBox">
+    <button class="round" id="btnMusic" title="Musik latar: nyala / mati" aria-label="Musik">♪</button>
+    <button class="round" id="btnSfx" title="Efek suara: nyala / mati" aria-label="Efek suara">🔊</button>
+  </div>
+
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen active">
+    <div class="wrap">
+      <div class="kicker">~ Arcadia Bay, Oregon ~</div>
+      <h1 class="title" data-t="LIFE IS STRANGE">LIFE IS STRANGE</h1>
+      <div class="subtitle">The Butterfly Effect of Interest</div>
+      <div class="menubtns">
+        <button class="btn primary" id="mStart">Start Game</button>
+        <button class="btn blue" id="mResume" style="display:none">Lanjutkan</button>
+        <button class="btn" id="mObj">Learning Objectives</button>
+        <button class="btn" id="mHow">How to Play</button>
+      </div>
+      <div class="foot">Matematika Kelas 12 • Bunga Tunggal &amp; Bunga Majemuk</div>
+    </div>
+  </section>
+
+  <!-- HOW TO PLAY -->
+  <section id="howto" class="screen">
+    <div class="wrap">
+      <div class="sheet">
+        <h2>How to Play</h2>
+        <p class="note">Catatan lapangan: cara menjalani investigasi ini.</p>
+        <div class="step"><i>1</i><div><b>Ikuti ceritanya.</b> Klik <b>NEXT</b> (atau tekan Spasi / Enter) untuk membaca dialog. Pilihanmu di dialog memengaruhi epilog cerita.</div></div>
+        <div class="step"><i>2</i><div><b>Pelajari Jurnal.</b> Buka materi Bunga Tunggal dan Bunga Majemuk, lengkap dengan contoh soal dan tabel perbandingan. Tombol <b>📖 JURNAL</b> di atas bisa dibuka kapan saja.</div></div>
+        <div class="step"><i>3</i><div><b>Selesaikan The Butterfly Effect Challenge.</b> 10 soal pilihan ganda (A–E). Jawaban benar <b>+10 poin</b>, salah <b>0 poin</b>. Pembahasan muncul setelah kamu menjawab.</div></div>
+        <div class="step"><i>4</i><div><b>Gunakan Time Rewind ⏪.</b> Kamu hanya punya <b>1 kesempatan</b> untuk memutar waktu dan mengulang soal yang dijawab salah. Pakai dengan bijak!</div></div>
+        <div class="step"><i>5</i><div><b>Tulis refleksimu.</b> Setelah hasil keluar, isi jurnal pribadi dan tekan <b>SAVE REFLECTION</b>.</div></div>
+        <div class="tip">Progres, skor, dan refleksi disimpan otomatis di browser (localStorage), jadi kamu bisa menekan <b>Lanjutkan</b> di menu. Musik &amp; efek suara bisa dimatikan lewat tombol di pojok kanan atas.</div>
+        <div class="btnrow"><button class="btn" id="hwBack">◀ Back</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJECTIVES -->
+  <section id="objectives" class="screen">
+    <div class="wrap">
+      <div class="sheet" id="objSheet"></div>
+      <div class="btnrow"><button class="btn" id="obBack">◀ Back</button></div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story" class="screen">
+    <div class="place" id="place"></div>
+    <div class="dlg" id="dlg">
+      <div class="spk" id="spk"></div>
+      <p id="dtext"></p>
+      <div id="choices"></div>
+      <div class="dnav">
+        <button class="btn small" id="sBack">◀ Back</button>
+        <button class="btn small primary" id="sNext">Next ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL (flow) -->
+  <section id="journal" class="screen">
+    <div class="wrap"><div class="book" id="bookFlow"></div></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="screen">
+    <div class="wrap">
+      <div class="sheet">
+        <div class="qtop">
+          <button class="btn small" id="qBack">◀ Back</button>
+          <div id="qNum"></div>
+          <div id="qBadges"></div>
+        </div>
+        <div class="dots" id="qDots"></div>
+        <div class="qloc" id="qLoc"></div>
+        <p class="qtext" id="qText"></p>
+        <div id="qOpts"></div>
+        <div id="qFb"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen">
+    <div class="wrap">
+      <div class="sheet">
+        <h2>Hasil Investigasi</h2>
+        <p class="note">Catatan: seberapa stabil garis waktu setelah semua perhitunganmu?</p>
+        <div class="ringbox">
+          <div class="ring" id="ring"><span id="ringTxt">0%</span></div>
+          <div class="stats">
+            <span>Total skor</span><b id="rScore">0</b>
+            <span>Jawaban benar</span><b id="rOk">0</b>
+            <span>Jawaban salah</span><b id="rNo">0</b>
+            <span>Persentase nilai</span><b id="rPct">0%</b>
+            <span>Time Rewind</span><b id="rRew">-</b>
+          </div>
+        </div>
+        <div class="pred" id="pred"></div>
+        <p class="note" id="epi" style="text-align:center"></p>
+        <div class="review" id="review"></div>
+        <div class="btnrow">
+          <button class="btn" id="rBack">◀ Back</button>
+          <button class="btn blue" id="rRetry">Retry</button>
+          <button class="btn primary" id="rCont">Continue ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFLECTION -->
+  <section id="reflect" class="screen">
+    <div class="wrap">
+      <div class="sheet">
+        <h2>After the Storm</h2>
+        <p class="note">Hujan akhirnya reda. Tulis apa yang kamu pelajari di jurnal pribadimu.</p>
+        <div id="rfList"></div>
+        <div class="btnrow">
+          <button class="btn" id="fBack">◀ Back</button>
+          <button class="btn primary" id="fSave">Save Reflection</button>
+          <button class="btn blue" id="fMenu">Main Menu</button>
+        </div>
+        <div class="endcard" id="endCard">“Every choice matters. Every second counts. And every calculation changes the future.”</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="jOverlay"><button class="btn small" id="jClose">✕ Tutup Jurnal</button><div class="book" id="bookOv"></div></div>
+  <div id="wipe"><div><div id="wipeTitle"></div><div id="wipeSub"></div></div></div>
+  <div id="rewindFx"><div style="text-align:center"><div class="clk">⏪</div><p>TIME REWIND</p></div></div>
+  <div id="toast"></div>
+  <div class="grain" id="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=n=>new Intl.NumberFormat('id-ID').format(Math.round(n));
+const rp=n=>'Rp'+fmt(n);
+const LET=['A','B','C','D','E'];
+
+/* ============ STORAGE ============ */
+const KEY='lis_butterfly_interest_v1',RKEY='lis_butterfly_reflect_v1',PKEY='lis_butterfly_pref_v1';
+const defState=()=>({stage:'menu',started:false,idx:0,score:0,results:[],picks:[],rewindUsed:false,choices:{}});
+let S=defState(),REF={};
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function save(){lsSet(KEY,S)}
+(function load(){const o=lsGet(KEY);if(o&&typeof o==='object')S=Object.assign(defState(),o);const r=lsGet(RKEY);if(r&&typeof r==='object')REF=r})();
+
+/* ============ AUDIO (WebAudio, tanpa file eksternal) ============ */
+const AU={ctx:null,music:true,sfx:true,timer:null,step:0,ready:false};
+(function(){const p=lsGet(PKEY);if(p){if('music' in p)AU.music=!!p.music;if('sfx' in p)AU.sfx=!!p.sfx}})();
+const mf=m=>440*Math.pow(2,(m-69)/12);
+AU.init=function(){
+  if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  const c=this.ctx=new C();
+  this.master=c.createGain();this.master.gain.value=.9;this.master.connect(c.destination);
+  this.mGain=c.createGain();this.mGain.gain.value=0;
+  const d=c.createDelay(1);d.delayTime.value=.42;
+  const fb=c.createGain();fb.gain.value=.36;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;
+  this.mGain.connect(this.master);this.mGain.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(this.master);
+  // suara hujan lembut
+  const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  const ns=c.createBufferSource();ns.buffer=buf;ns.loop=true;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=.4;
+  this.nGain=c.createGain();this.nGain.gain.value=0;
+  ns.connect(bp);bp.connect(this.nGain);this.nGain.connect(this.master);ns.start();
+  this.ready=true;
+  if(this.music)this.startMusic();
+};
+AU.startMusic=function(){
+  if(!this.ctx)return;const t=this.ctx.currentTime;
+  this.mGain.gain.cancelScheduledValues(t);this.mGain.gain.linearRampToValueAtTime(.5,t+2);
+  this.nGain.gain.cancelScheduledValues(t);this.nGain.gain.linearRampToValueAtTime(.035,t+2);
+  if(!this.timer)this.timer=setInterval(()=>this.tick(),700);
+};
+AU.stopMusic=function(){
+  if(!this.ctx)return;const t=this.ctx.currentTime;
+  this.mGain.gain.cancelScheduledValues(t);this.mGain.gain.linearRampToValueAtTime(0,t+.6);
+  this.nGain.gain.cancelScheduledValues(t);this.nGain.gain.linearRampToValueAtTime(0,t+.6);
+  clearInterval(this.timer);this.timer=null;
+};
+AU.tick=function(){
+  if(!this.ctx||this.ctx.state!=='running')return;
+  const chords=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],sc=[69,72,74,76,79,81,84];
+  if(this.step%12===0){const ch=chords[(this.step/12)%4];ch.forEach((m,i)=>this.pad(mf(m-(i?0:12)),10))}
+  if(Math.random()<.62)this.pluck(mf(sc[Math.floor(Math.random()*sc.length)]),.1+Math.random()*.06);
+  this.step++;
+};
+AU.pad=function(f,dur){
+  const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+3);g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g);g.connect(this.mGain);o.start(t);o.stop(t+dur+.1);
+};
+AU.pluck=function(f,v){
+  const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+1.8);
+  o.connect(g);g.connect(this.mGain);o.start(t);o.stop(t+1.9);
+};
+AU.tone=function(f,dur,type,vol,delay,f2){
+  if(!this.sfx||!this.ctx)return;
+  const c=this.ctx,t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);
+};
+AU.click=function(){this.tone(560,.07,'triangle',.07)};
+AU.pick=function(){this.tone(420,.1,'sine',.09)};
+AU.correct=function(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.35,'sine',.1,i*.09))};
+AU.wrong=function(){this.tone(220,.45,'sawtooth',.06,0,110);this.tone(165,.5,'triangle',.08,.08,90)};
+AU.rewind=function(){this.tone(1200,1.1,'sawtooth',.05,0,90);this.tone(600,1.1,'sine',.08,.05,60)};
+AU.page=function(){
+  if(!this.sfx||!this.ctx)return;
+  const c=this.ctx,n=Math.floor(c.sampleRate*.25),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  f.type='bandpass';f.frequency.value=2500;g.gain.value=.12;s.buffer=b;s.connect(f);f.connect(g);g.connect(this.master);s.start();
+};
+AU.save=function(){lsSet(PKEY,{music:this.music,sfx:this.sfx})};
+function audioUI(){
+  $('#btnMusic').classList.toggle('off',!AU.music);
+  $('#btnSfx').classList.toggle('off',!AU.sfx);
+  $('#btnSfx').textContent=AU.sfx?'🔊':'🔇';
+}
+$('#btnMusic').onclick=()=>{AU.init();AU.music=!AU.music;AU.music?AU.startMusic():AU.stopMusic();AU.save();audioUI();toast(AU.music?'Musik latar: nyala':'Musik latar: mati')};
+$('#btnSfx').onclick=()=>{AU.init();AU.sfx=!AU.sfx;AU.save();audioUI();AU.click();toast(AU.sfx?'Efek suara: nyala':'Efek suara: mati')};
+document.addEventListener('pointerdown',e=>{AU.init();if(e.target.closest('button')&&!e.target.closest('#btnMusic,#btnSfx'))AU.click()},true);
+audioUI();
+
+/* ============ VISUAL: butterflies, rain, grain ============ */
+const bfSvg=(a,b)=>`<svg viewBox="0 0 100 80"><path d="M50 40C32 8 4 2 6 26 8 42 28 46 50 40Z" fill="${a}"/><path d="M50 40C28 52 18 78 32 76 44 74 50 56 50 40Z" fill="${b}"/><path d="M50 40C68 8 96 2 94 26 92 42 72 46 50 40Z" fill="${a}"/><path d="M50 40C72 52 82 78 68 76 56 74 50 56 50 40Z" fill="${b}"/><circle cx="25" cy="24" r="5" fill="#fff" opacity=".6"/><circle cx="75" cy="24" r="5" fill="#fff" opacity=".6"/><ellipse cx="50" cy="42" rx="2.6" ry="16" fill="#0f2742"/></svg>`;
+function spawnBf(o={}){
+  const L=$('#bflies'),d=document.createElement('div');d.className='bf';
+  const sz=o.size||(18+Math.random()*28);d.style.width=sz+'px';d.style.height=sz*.8+'px';
+  d.innerHTML=o.orange?bfSvg('#f5a45c','#e0702a'):bfSvg('#7cc4ff','#3d8be0');
+  L.appendChild(d);
+  const W=innerWidth,H=innerHeight;let x=o.x!=null?o.x:Math.random()*W,y=o.y!=null?o.y:H*(.4+Math.random()*.55);
+  const kf=[];
+  for(let i=0;i<=7;i++){
+    kf.push({transform:`translate(${x}px,${y}px) rotate(${Math.random()*40-20}deg)`,opacity:(i===0||i===7)?0:1});
+    x+=Math.random()*240-70;y-=Math.random()*H*.13+24;
+  }
+  const a=d.animate(kf,{duration:o.dur||(9000+Math.random()*6000),easing:'ease-in-out'});
+  a.onfinish=()=>d.remove();
+}
+function burst(n,orange){const cx=innerWidth/2,cy=innerHeight*.5;for(let i=0;i<n;i++)setTimeout(()=>spawnBf({x:cx+(Math.random()-.5)*300,y:cy+(Math.random()-.5)*120,dur:3500+Math.random()*2500,orange}),i*90)}
+setInterval(()=>{
+  const max=document.body.dataset.scr==='menu'?7:document.body.dataset.scr==='quiz'?1:3;
+  if(!document.hidden&&$('#bflies').children.length<max)spawnBf();
+},2200);
+for(let i=0;i<4;i++)setTimeout(()=>spawnBf(),i*500);
+
+const rc=$('#rain'),rx=rc.getContext('2d');let drops=[],rainLvl=0,rw=0,rh=0;
+function rsz(){rw=rc.width=innerWidth;rh=rc.height=innerHeight}
+addEventListener('resize',rsz);rsz();
+function rainFrame(){
+  rx.clearRect(0,0,rw,rh);
+  if(rainLvl>0){
+    const n=Math.floor(rainLvl*rw/(rw<700?9:6));
+    while(drops.length<n)drops.push({x:Math.random()*rw,y:Math.random()*rh,l:10+Math.random()*18,v:14+Math.random()*10});
+    if(drops.length>n)drops.length=n;
+    rx.strokeStyle='rgba(205,230,255,.36)';rx.lineWidth=1;rx.beginPath();
+    for(const d of drops){
+      rx.moveTo(d.x,d.y);rx.lineTo(d.x-d.l*.18,d.y+d.l);d.y+=d.v;d.x-=d.v*.18;
+      if(d.y>rh){d.y=-20;d.x=Math.random()*rw+40}
+    }
+    rx.stroke();
+  }
+  requestAnimationFrame(rainFrame);
+}
+rainFrame();
+(function(){
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>";
+  $('#grain').style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+})();
+
+/* ============ SCENE ART (SVG buatan sendiri) ============ */
+function mk(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
+const person=(x,s,jacket,hair)=>`<g transform="translate(${x},900) scale(${s})"><path d="M-95 0 C-95 -110 -60 -190 0 -196 C60 -190 95 -110 95 0Z" fill="${jacket}"/><rect x="-14" y="-228" width="28" height="40" fill="#c49c85"/><ellipse cx="0" cy="-262" rx="40" ry="46" fill="#d3ab94"/><path d="M-44 -262 C-48 -318 48 -318 44 -262 C30 -292 -30 -292 -44 -262Z" fill="${hair}"/></g>`;
+const CH={you:x=>person(x,1.25,'#2f5f95','#2a1f1b'),dio:x=>person(x,1.2,'#3b3f55','#4a2f1d'),laras:x=>person(x,1.2,'#d9c9a0','#9a9a9a')};
+const svgOpen='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';
+function chars(list){return (list||[]).map(c=>CH[c.who](c.x)).join('')}
+const ART={
+bay(){
+  const r=mk(5);let pines='',stars='';
+  for(let i=0;i<22;i++)stars+=`<circle cx="${r()*1600}" cy="${r()*260}" r="${.6+r()*1.4}" fill="#fff" opacity="${.3+r()*.5}"/>`;
+  for(let i=0;i<13;i++){const x=1150+r()*480,b=640+(x-1150)*.22+r()*30,h=110+r()*120;pines+=`<polygon points="${x},${b-h} ${x-34},${b} ${x+34},${b}" fill="#081628"/><polygon points="${x},${b-h*.75} ${x-44},${b+30} ${x+44},${b+30}" fill="#081628"/>`}
+  let refl='';for(let i=0;i<9;i++)refl+=`<rect x="${1050-130+i*8}" y="${580+i*28}" width="${260-i*16}" height="5" fill="#ffd9a0" opacity="${.5-i*.04}"/>`;
+  return svgOpen+`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a4d"/><stop offset=".42" stop-color="#3f77ad"/><stop offset=".72" stop-color="#f3b27a"/><stop offset="1" stop-color="#f08a3c"/></linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a56b"/><stop offset=".22" stop-color="#2d5f8f"/><stop offset="1" stop-color="#0d2038"/></linearGradient>
+  <radialGradient id="sun"><stop offset="0" stop-color="#fff3cf"/><stop offset=".4" stop-color="#ffc98a" stop-opacity=".75"/><stop offset="1" stop-color="#f08a3c" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1600" height="900" fill="url(#sk)"/>${stars}
+  <ellipse cx="400" cy="170" rx="260" ry="26" fill="#fff" opacity=".12"/><ellipse cx="760" cy="260" rx="320" ry="30" fill="#fff" opacity=".14"/><ellipse cx="1300" cy="200" rx="240" ry="22" fill="#ffd9b0" opacity=".2"/>
+  <circle cx="1050" cy="570" r="270" fill="url(#sun)"/><circle cx="1050" cy="570" r="58" fill="#fff0c8"/>
+  <rect y="570" width="1600" height="330" fill="url(#sea)"/>${refl}
+  <polygon points="300,350 1500,250 1500,430" fill="#fff2cf" opacity=".12"/>
+  <path d="M0 520 L0 900 L580 900 L530 700 C470 620 380 565 260 552 C150 542 60 520 0 520Z" fill="#0b1b30"/>
+  <polygon points="276,556 324,556 314,372 286,372" fill="#e9e0cc"/><rect x="280" y="440" width="40" height="22" fill="#f08a3c"/><rect x="280" y="400" width="40" height="14" fill="#f08a3c"/>
+  <rect x="280" y="346" width="40" height="28" fill="#ffd98a"/><polygon points="274,346 326,346 300,318" fill="#0b1b30"/>
+  <path d="M1600 650 C1420 670 1250 730 1100 900 L1600 900Z" fill="#0a182b"/>${pines}
+  <path d="M0 800 C300 760 500 860 800 840 C1100 820 1300 880 1600 850 L1600 900 L0 900Z" fill="#06101e"/></svg>`;
+},
+bedroom(ch){
+  const r=mk(11);let st='',li='',po='';
+  for(let i=0;i<70;i++){const x=1000+r()*380,y=150+r()*380;st+=`<line x1="${x}" y1="${y}" x2="${x-4}" y2="${y+40+r()*70}" stroke="#d6ecfa" stroke-opacity=".35" stroke-width="2"/>`}
+  for(let i=0;i<14;i++)li+=`<circle cx="${1010+r()*360}" cy="${400+r()*150}" r="${6+r()*14}" fill="#f08a3c" opacity="${.15+r()*.3}"/>`;
+  const cols=['#3f77ad','#a9d6f5','#2d5f8f','#f3b27a'];
+  for(let i=0;i<7;i++)po+=`<g transform="translate(${90+i*115},${130+(i%2)*40}) rotate(${(r()-.5)*14})"><rect width="82" height="96" fill="#f5ecd3"/><rect x="7" y="7" width="68" height="64" fill="${cols[i%4]}"/></g>`;
+  return svgOpen+`<defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3d63"/><stop offset="1" stop-color="#0f2742"/></linearGradient>
+  <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa7c9"/><stop offset="1" stop-color="#2c4c70"/></linearGradient>
+  <radialGradient id="lamp"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".8"/><stop offset="1" stop-color="#f08a3c" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1600" height="900" fill="url(#wl)"/>
+  <line x1="60" y1="140" x2="900" y2="120" stroke="#cdb98a" stroke-width="2"/>${po}
+  <rect x="960" y="120" width="460" height="460" fill="#0b1b30"/><rect x="976" y="136" width="428" height="428" fill="url(#gl)"/>${li}${st}
+  <rect x="1186" y="136" width="8" height="428" fill="#0b1b30"/><rect x="976" y="340" width="428" height="8" fill="#0b1b30"/>
+  <path d="M930 110 L1010 110 L990 600 L930 600Z" fill="#2d5f8f" opacity=".85"/><path d="M1450 110 L1370 110 L1390 600 L1450 600Z" fill="#2d5f8f" opacity=".85"/>
+  <rect y="730" width="1600" height="170" fill="#0b1b30"/>
+  <rect x="40" y="520" width="600" height="40" fill="#1c4066"/><rect x="40" y="560" width="600" height="190" fill="#284d7a"/><rect x="60" y="520" width="150" height="46" rx="10" fill="#d6ecfa"/><rect x="40" y="610" width="600" height="30" fill="#f08a3c" opacity=".7"/>
+  <rect x="880" y="660" width="640" height="26" fill="#18304f"/><rect x="910" y="686" width="22" height="214" fill="#12263f"/><rect x="1470" y="686" width="22" height="214" fill="#12263f"/>
+  <circle cx="1390" cy="560" r="230" fill="url(#lamp)"/><rect x="1384" y="560" width="8" height="100" fill="#0b1b30"/><path d="M1350 560 L1426 560 L1410 520 L1366 520Z" fill="#f3b27a"/>
+  <g transform="translate(1090,640) rotate(-6)"><rect x="-70" y="-12" width="140" height="22" rx="3" fill="#3f77ad"/><rect x="-66" y="-17" width="132" height="8" fill="#a9d6f5" opacity=".9"/></g>
+  <circle cx="1090" cy="620" r="60" fill="#7cc4ff" opacity=".2"/>${chars(ch)}</svg>`;
+},
+school(ch){
+  let lk='';
+  for(let i=0;i<16;i++){const x=i*104;lk+=`<rect x="${x}" y="170" width="98" height="540" fill="${i%2?'#244d78':'#2a5a8c'}"/><rect x="${x+12}" y="200" width="74" height="12" fill="#0f2742" opacity=".6"/><rect x="${x+12}" y="226" width="74" height="12" fill="#0f2742" opacity=".6"/><rect x="${x+40}" y="440" width="18" height="40" fill="#cdb98a"/>`}
+  return svgOpen+`<defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27486e"/><stop offset="1" stop-color="#0b1b30"/></linearGradient>
+  <linearGradient id="lt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d6ecfa" stop-opacity=".55"/><stop offset="1" stop-color="#d6ecfa" stop-opacity="0"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="#173558"/>${lk}
+  <rect y="710" width="1600" height="190" fill="url(#fl)"/>
+  <polygon points="1200,0 1600,0 1600,900 1000,900" fill="url(#lt)" opacity=".55"/>
+  <rect y="0" width="1600" height="80" fill="#0f2742"/><rect x="200" y="40" width="300" height="12" fill="#fff6d8" opacity=".85"/><rect x="900" y="40" width="300" height="12" fill="#fff6d8" opacity=".85"/>
+  <circle cx="800" cy="130" r="42" fill="#f5ecd3" stroke="#0f2742" stroke-width="6"/><line x1="800" y1="130" x2="800" y2="104" stroke="#0f2742" stroke-width="4"/><line x1="800" y1="130" x2="820" y2="138" stroke="#f08a3c" stroke-width="4"/>
+  ${chars(ch)}</svg>`;
+},
+library(ch){
+  const r=mk(23);let bk='';const cols=['#2d5f8f','#1c4066','#f5ecd3','#a9d6f5','#f08a3c','#3f77ad','#d9c9a0'];
+  for(const sx of [0,1010]){for(let row=0;row<5;row++){let x=sx+20;while(x<sx+560){const w=14+r()*22,h=70+r()*34;bk+=`<rect x="${x}" y="${150+row*120+(110-h)}" width="${w}" height="${h}" fill="${cols[Math.floor(r()*cols.length)]}" opacity=".92"/>`;x+=w+2}
+      bk+=`<rect x="${sx}" y="${262+row*120}" width="590" height="10" fill="#0b1b30"/>`}}
+  return svgOpen+`<defs><radialGradient id="lm"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#f08a3c" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa7c9"/><stop offset="1" stop-color="#2c4c70"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="#12294a"/>
+  <path d="M640 640 L640 260 C640 120 960 120 960 260 L960 640Z" fill="#0b1b30"/><path d="M656 640 L656 262 C656 140 944 140 944 262 L944 640Z" fill="url(#gw)"/><rect x="796" y="150" width="8" height="490" fill="#0b1b30"/>
+  <rect x="0" y="120" width="600" height="10" fill="#0b1b30"/><rect x="1010" y="120" width="590" height="10" fill="#0b1b30"/>${bk}
+  <rect y="760" width="1600" height="140" fill="#0b1b30"/>
+  <circle cx="800" cy="640" r="260" fill="url(#lm)"/><rect x="600" y="680" width="400" height="22" fill="#2a1f1b"/><rect x="620" y="700" width="16" height="140" fill="#1a1411"/><rect x="964" y="700" width="16" height="140" fill="#1a1411"/>
+  <rect x="790" y="640" width="6" height="40" fill="#0b1b30"/><path d="M760 640 L826 640 L812 606 L774 606Z" fill="#ffd98a"/>${chars(ch)}</svg>`;
+}
+};
+const RAIN={bedroom:.9,school:.7,library:.5,bay:.12};
+function setBg(name,ch,rainOv){
+  const bg=$('#bg');bg.classList.remove('fadeb');void bg.offsetWidth;bg.classList.add('fadeb');
+  bg.innerHTML=ART[name](ch);
+  rainLvl=rainOv!=null?rainOv:RAIN[name];
+  $('#rays').classList.toggle('on',name==='bay');
+}
+
+/* ============ HELPERS UI ============ */
+let toastT=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
+let busy=false;
+const GAME_SCREENS=['story','journal','quiz','result','reflect'];
+const CHAP={story:'Chapter 1 • Arcadia Bay',journal:'Chapter 2 • The Journal',quiz:'Chapter 3 • Butterfly Effect Challenge',result:'Chapter 3 • Hasil',reflect:'Chapter 4 • After the Storm'};
+function updHud(){
+  $('#hScore').textContent='⭐ '+S.score;
+  $('#hRew').textContent='⏪ '+(S.rewindUsed?0:1);
+}
+function show(id){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  const el=$('#'+id);el.classList.add('active');el.scrollTop=0;
+  document.body.dataset.scr=id;
+  const ing=GAME_SCREENS.includes(id);
+  document.body.classList.toggle('ingame',ing);
+  if(ing){S.stage=id;save();$('#hChap').textContent=CHAP[id]}
+  closeJournal();updHud();
+  (ENTER[id]||(()=>{}))();
+}
+function go(id,opts,cb){
+  if(busy)return;busy=true;opts=opts||{};
+  const w=$('#wipe');$('#wipeTitle').textContent=opts.title||'';$('#wipeSub').textContent=opts.sub||'';
+  w.className='on'+(opts.title?' card':'');
+  AU.page();if(opts.title)burst(7);
+  setTimeout(()=>{show(id);cb&&cb()},opts.title?900:450);
+  setTimeout(()=>{w.className='';busy=false},opts.title?2000:1000);
+}
+
+/* ============ KONTEN: TUJUAN & JURNAL ============ */
+const OBJ_HTML=`<h2>Catatan Investigasi: Tujuan</h2>
+<p class="note">Setelah menyelesaikan semua tantangan di Arcadia Bay, aku harus bisa ...</p>
+<ol class="objl">
+<li>Menjelaskan pengertian <b>bunga tunggal</b> dan <b>bunga majemuk</b>.</li>
+<li>Mengidentifikasi <b>perbedaan karakteristik</b> bunga tunggal dan bunga majemuk.</li>
+<li>Memahami unsur-unsur dalam perhitungan bunga: <b>modal awal, suku bunga, waktu,</b> dan <b>jumlah akhir</b>.</li>
+<li>Menggunakan <b>rumus bunga tunggal</b> untuk menyelesaikan permasalahan matematika.</li>
+<li>Menggunakan <b>rumus bunga majemuk</b> untuk menyelesaikan permasalahan matematika.</li>
+<li>Menganalisis dan <b>membandingkan</b> hasil perhitungan bunga tunggal dan bunga majemuk dalam kehidupan sehari-hari.</li>
+</ol>
+<p class="note">— Jangan lupa: angka kecil hari ini bisa jadi badai besar di masa depan.</p>`;
+
+const VARS=`<table class="t"><tr><th>Simbol</th><th>Arti</th></tr>`;
+const PAGES=[
+{tab:0,html:()=>OBJ_HTML},
+{tab:1,html:()=>`<h2>Bab 1 — Bunga Tunggal <small>(Simple Interest)</small></h2>
+<p class="note">Catatan #1: bunga yang selalu “setia” pada modal awal.</p>
+<h3>Pengertian</h3>
+<p>Bunga tunggal adalah bunga yang dihitung <b>hanya dari modal awal</b>. Bunga yang sudah diperoleh pada periode-periode sebelumnya <b>tidak ikut dibungakan lagi</b>.</p>
+<h3>Karakteristik</h3>
+<ul><li>Bunga dihitung dari <b>modal awal</b> yang nilainya selalu sama.</li>
+<li>Besar bunga <b>setiap periode tetap</b> (konstan).</li>
+<li>Jumlah uang bertambah secara <b>linear</b> (naik dengan selisih tetap, membentuk deret aritmetika).</li>
+<li>Bunga total sebanding dengan lamanya waktu menabung.</li></ul>
+<h3>Rumus</h3>
+<div class="formula">B = M × i × t</div>
+<div class="formula">A = M + B</div>
+<p style="text-align:center;font-size:.9rem">(bentuk lain: A = M(1 + i × t))</p>
+<h3>Keterangan</h3>
+${VARS}<tr><td><b>B</b></td><td>Besar bunga</td></tr><tr><td><b>M</b></td><td>Modal awal</td></tr><tr><td><b>i</b></td><td>Suku bunga per periode (dalam bentuk desimal, mis. 5% = 0,05)</td></tr><tr><td><b>t</b></td><td>Lama waktu (satuannya harus sama dengan periode suku bunga)</td></tr><tr><td><b>A</b></td><td>Jumlah akhir (modal + bunga)</td></tr></table>
+<div class="tip"><b>Awas jebakan waktu!</b> Jika suku bunga “per tahun” tetapi lama menabung 9 bulan, maka t = 9/12 = 0,75 tahun.</div>`},
+{tab:1,html:()=>`<h2>Bab 1 — Contoh Soal <small>Rina &amp; tabungannya</small></h2>
+<p class="note">Rina menabung <b>Rp2.000.000</b> dengan bunga tunggal <b>5% per tahun</b> selama <b>3 tahun</b>. Berapakah bunga yang diperoleh dan jumlah uang akhirnya?</p>
+<h3>Diketahui &amp; ditanya</h3>
+<div class="calc">M = Rp2.000.000<br>i = 5% per tahun = 0,05<br>t = 3 tahun<br>Ditanya: B (bunga) dan A (jumlah akhir)</div>
+<h3>Penyelesaian langkah demi langkah</h3>
+<div class="step"><i>1</i><div>Tulis rumus bunga tunggal:<div class="calc">B = M × i × t</div></div></div>
+<div class="step"><i>2</i><div>Substitusikan nilai yang diketahui:<div class="calc">B = 2.000.000 × 0,05 × 3</div></div></div>
+<div class="step"><i>3</i><div>Hitung bertahap:<div class="calc">2.000.000 × 0,05 = 100.000 (bunga <b>per tahun</b>)<br>100.000 × 3 = <b>300.000</b></div></div></div>
+<div class="step"><i>4</i><div>Hitung jumlah akhir:<div class="calc">A = M + B = 2.000.000 + 300.000 = <b>2.300.000</b></div></div></div>
+<div class="tip"><b>Jawab:</b> Bunga yang diperoleh Rina <b>Rp300.000</b>, jumlah uang akhirnya <b>Rp2.300.000</b>.</div>
+<h3>Perkembangan tiap tahun</h3>
+<table class="t"><tr><th>Tahun</th><th>Bunga tahun itu</th><th>Saldo akhir</th></tr>
+<tr><td>1</td><td>Rp100.000</td><td>Rp2.100.000</td></tr><tr><td>2</td><td>Rp100.000</td><td>Rp2.200.000</td></tr><tr><td>3</td><td>Rp100.000</td><td>Rp2.300.000</td></tr></table>
+<p class="note">Lihat? Bunganya selalu Rp100.000 — tidak pernah berubah.</p>`},
+{tab:2,html:()=>`<h2>Bab 2 — Bunga Majemuk <small>(Compound Interest)</small></h2>
+<p class="note">Catatan #2: bunga yang berbunga — inilah efek kupu-kupu dalam keuangan.</p>
+<h3>Pengertian</h3>
+<p>Bunga majemuk adalah bunga yang dihitung dari <b>modal awal ditambah akumulasi bunga periode-periode sebelumnya</b>. Bunga yang diperoleh ikut “dimodalkan” lagi, sehingga disebut <i>bunga berbunga</i>.</p>
+<h3>Karakteristik</h3>
+<ul><li>Dasar perhitungan bunga <b>bertambah setiap periode</b> (modal + bunga sebelumnya).</li>
+<li>Besar bunga <b>semakin lama semakin besar</b>.</li>
+<li>Pertumbuhan uang bersifat <b>eksponensial</b> (deret geometri dengan rasio 1 + i).</li>
+<li>Semakin lama waktunya, <b>semakin jauh</b> selisihnya dari bunga tunggal.</li>
+<li>Periode bunga bisa tahunan, semesteran, triwulanan, atau bulanan (i dan t disesuaikan).</li></ul>
+<h3>Rumus</h3>
+<div class="formula">A = M(1 + i)<sup>t</sup></div>
+<div class="formula">B = A − M</div>
+<h3>Keterangan</h3>
+${VARS}<tr><td><b>A</b></td><td>Jumlah akhir</td></tr><tr><td><b>M</b></td><td>Modal awal</td></tr><tr><td><b>i</b></td><td>Suku bunga per periode (desimal)</td></tr><tr><td><b>t</b></td><td>Lama waktu (banyaknya periode bunga)</td></tr><tr><td><b>B</b></td><td>Besar bunga</td></tr></table>
+<div class="tip"><b>Periode bukan tahunan?</b> Bunga 12% per tahun dihitung per semester → i = 12% : 2 = 6% per semester, dan t = banyaknya semester (2 tahun = 4 semester).</div>`},
+{tab:2,html:()=>`<h2>Bab 2 — Contoh Soal <small>Andi &amp; bunga berbunga</small></h2>
+<p class="note">Andi menabung <b>Rp2.000.000</b> dengan bunga majemuk <b>5% per tahun</b> selama <b>3 tahun</b>. Berapakah jumlah uang akhirnya?</p>
+<h3>Diketahui &amp; ditanya</h3>
+<div class="calc">M = Rp2.000.000 &nbsp; i = 0,05 &nbsp; t = 3<br>Ditanya: A (jumlah akhir), lalu B (bunga)</div>
+<h3>Penyelesaian langkah demi langkah</h3>
+<div class="step"><i>1</i><div>Rumus: <div class="calc">A = M(1 + i)<sup>t</sup></div></div></div>
+<div class="step"><i>2</i><div>Substitusi:<div class="calc">A = 2.000.000 × (1 + 0,05)<sup>3</sup> = 2.000.000 × (1,05)<sup>3</sup></div></div></div>
+<div class="step"><i>3</i><div>Hitung perpangkatan satu per satu:<div class="calc">(1,05)<sup>1</sup> = 1,05<br>(1,05)<sup>2</sup> = 1,05 × 1,05 = 1,1025<br>(1,05)<sup>3</sup> = 1,1025 × 1,05 = <b>1,157625</b></div></div></div>
+<div class="step"><i>4</i><div>Kalikan dengan modal:<div class="calc">A = 2.000.000 × 1,157625 = <b>2.315.250</b></div></div></div>
+<div class="step"><i>5</i><div>Hitung bunganya:<div class="calc">B = A − M = 2.315.250 − 2.000.000 = <b>315.250</b></div></div></div>
+<div class="tip"><b>Jawab:</b> Jumlah uang akhir Andi <b>Rp2.315.250</b> (bunga Rp315.250).</div>
+<h3>Cek tahun demi tahun</h3>
+<table class="t"><tr><th>Tahun</th><th>Perhitungan</th><th>Bunga tahun itu</th><th>Saldo akhir</th></tr>
+<tr><td>1</td><td>2.000.000 × 1,05</td><td>Rp100.000</td><td>Rp2.100.000</td></tr>
+<tr><td>2</td><td>2.100.000 × 1,05</td><td>Rp105.000</td><td>Rp2.205.000</td></tr>
+<tr><td>3</td><td>2.205.000 × 1,05</td><td>Rp110.250</td><td>Rp2.315.250</td></tr></table>
+<p class="note">Bunganya naik: 100.000 → 105.000 → 110.250. Total 315.250 ✔</p>`},
+{tab:2,html:()=>{
+  const W=560,H=240,p=34,T=20,M=2000000,sA=t=>M*(1+.05*t),cA=t=>M*Math.pow(1.05,t),mx=cA(T),lo=M*.8;
+  const X=t=>p+t*(W-2*p)/T,Y=v=>H-p-(v-lo)/(mx-lo)*(H-2*p);
+  let a='',b='';for(let t=0;t<=T;t++){a+=`${X(t).toFixed(1)},${Y(sA(t)).toFixed(1)} `;b+=`${X(t).toFixed(1)},${Y(cA(t)).toFixed(1)} `}
+  return `<h2>Bab 2 — Tunggal vs Majemuk</h2>
+<p class="note">Catatan #3: apa bedanya? Bandingkan sekarang.</p>
+<div class="tscroll"><table class="t"><tr><th>Aspek</th><th>Bunga Tunggal</th><th>Bunga Majemuk</th></tr>
+<tr><td>Dasar perhitungan</td><td>Modal awal saja</td><td>Modal awal + bunga periode sebelumnya</td></tr>
+<tr><td>Bunga tiap periode</td><td>Tetap (konstan)</td><td>Semakin besar</td></tr>
+<tr><td>Pola pertumbuhan</td><td>Linear (deret aritmetika)</td><td>Eksponensial (deret geometri)</td></tr>
+<tr><td>Rumus jumlah akhir</td><td>A = M + M×i×t = M(1 + i×t)</td><td>A = M(1 + i)<sup>t</sup></td></tr>
+<tr><td>Rumus bunga</td><td>B = M × i × t</td><td>B = A − M</td></tr>
+<tr><td>Contoh (Rp2.000.000; 5%; 3 tahun)</td><td>A = Rp2.300.000</td><td>A = Rp2.315.250</td></tr>
+<tr><td>Jika t = 1 periode</td><td colspan="2">Hasil keduanya <b>sama</b></td></tr>
+<tr><td>Jika t &gt; 1 periode</td><td>Lebih kecil</td><td>Lebih besar</td></tr>
+<tr><td>Contoh penerapan</td><td>Pinjaman jangka pendek, cicilan sederhana, koperasi</td><td>Tabungan &amp; deposito bank, investasi jangka panjang</td></tr></table></div>
+<h3>Efek kupu-kupu dalam 20 tahun</h3>
+<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:620px;display:block;margin:6px auto;background:#fff;border-radius:8px;border:1px solid rgba(15,39,66,.25)">
+<line x1="${p}" y1="${H-p}" x2="${W-p}" y2="${H-p}" stroke="#0f2742"/><line x1="${p}" y1="${p-10}" x2="${p}" y2="${H-p}" stroke="#0f2742"/>
+<polyline points="${a}" fill="none" stroke="#2d5f8f" stroke-width="3"/><polyline points="${b}" fill="none" stroke="#f08a3c" stroke-width="3"/>
+<text x="${p}" y="${H-12}" font-size="12" fill="#0f2742">Tahun 0</text><text x="${W-p-52}" y="${H-12}" font-size="12" fill="#0f2742">Tahun 20</text>
+<text x="${W-p-150}" y="${Y(sA(T))+16}" font-size="12" fill="#2d5f8f">Tunggal: ${rp(sA(T))}</text><text x="${W-p-210}" y="${Y(cA(T))-6}" font-size="12" fill="#c76a1d">Majemuk: ${rp(cA(T))}</text></svg>
+<div class="tip">Modal Rp2.000.000, bunga 5% per tahun. Pada tahun ke-20, bunga majemuk memberi <b>${rp(cA(T)-sA(T))}</b> lebih banyak. Perubahan kecil yang berlipat — itulah <i>butterfly effect</i>!</div>`}},
+{tab:3,html:()=>`<h2>Lab Garis Waktu</h2>
+<p class="note">Eksperimen: ubah angkanya, lihat bagaimana masa depan berubah.</p>
+<div class="cform">
+<label>Modal awal (Rp)<input class="cM" type="number" inputmode="numeric" min="0" step="100000" value="2000000"></label>
+<label>Suku bunga per tahun (%)<input class="cI" type="number" inputmode="decimal" min="0" step="0.5" value="5"></label>
+<label>Lama (tahun, 1–30)<input class="cT" type="number" inputmode="numeric" min="1" max="30" step="1" value="10"></label></div>
+<div class="cOut"></div>`}
+];
+const TABS=[{n:'Tujuan',p:0},{n:'Bab 1',p:1},{n:'Bab 2',p:3},{n:'Lab',p:6}];
+const TAB_NAMES=['TUJUAN INVESTIGASI','BAB 1','BAB 2','LAB GARIS WAKTU'];
+const TAB_SUB=['Apa yang ingin kuungkap?','Bunga Tunggal','Bunga Majemuk','Eksperimen Waktu'];
+
+function initCalc(root){
+  const m=$('.cM',root),i=$('.cI',root),t=$('.cT',root),out=$('.cOut',root);
+  function upd(){
+    const M=Math.max(0,+m.value||0),I=Math.max(0,+i.value||0)/100,T=Math.min(30,Math.max(1,Math.floor(+t.value||1)));
+    const sA=x=>M*(1+I*x),cA=x=>M*Math.pow(1+I,x),mx=Math.max(cA(T),sA(T),1);
+    let rows='';
+    for(let y=1;y<=T;y++)rows+=`<tr><td>${y}</td><td>${rp(sA(y))}<div class="bar s" style="width:${sA(y)/mx*100}%"></div></td><td>${rp(cA(y))}<div class="bar c" style="width:${cA(y)/mx*100}%"></div></td></tr>`;
+    out.innerHTML=`<div class="cres"><div>Tunggal (A)<b>${rp(sA(T))}</b></div><div>Majemuk (A)<b>${rp(cA(T))}</b></div><div class="gap">Selisih<b>${rp(cA(T)-sA(T))}</b></div></div>
+    <div class="tscroll"><table class="t"><tr><th>Tahun</th><th>Bunga Tunggal</th><th>Bunga Majemuk</th></tr>${rows}</table></div>
+    <p style="font-size:.85rem">Rumus: A<sub>tunggal</sub> = M(1 + i×t); A<sub>majemuk</sub> = M(1 + i)<sup>t</sup>. Nilai dibulatkan ke rupiah terdekat.</p>`;
+  }
+  [m,i,t].forEach(e=>e.addEventListener('input',upd));upd();
+}
+
+function createBook(root,cfg){
+  let p=cfg.start||0;
+  root.innerHTML=`<div class="tabs"></div><div class="sheet"></div><div class="bnav"><button class="btn small bBack"></button><span class="pg"></span><button class="btn small primary bNext"></button></div>`;
+  const tabs=$('.tabs',root),sheet=$('.sheet',root),bb=$('.bBack',root),bn=$('.bNext',root),pg=$('.pg',root);
+  TABS.forEach((t,k)=>{const b=document.createElement('button');b.className='tab';b.textContent=t.n;b.onclick=()=>goto(t.p);tabs.appendChild(b)});
+  function render(dir,banner){
+    sheet.innerHTML=PAGES[p].html();
+    sheet.classList.remove('flipN','flipP');void sheet.offsetWidth;sheet.classList.add(dir<0?'flipP':'flipN');
+    sheet.scrollTop=0;
+    if(banner){const b=document.createElement('div');b.className='banner';b.innerHTML=`<div><b>${TAB_NAMES[PAGES[p].tab]}</b><span>${TAB_SUB[PAGES[p].tab]}</span></div>`;sheet.appendChild(b);setTimeout(()=>b.remove(),1500);burst(4)}
+    $$('.tab',root).forEach((b,k)=>b.classList.toggle('on',k===PAGES[p].tab));
+    pg.textContent=`Halaman ${p+1}/${PAGES.length}`;
+    bb.textContent=(p===0&&cfg.flow)?'◀ Cerita':'◀ Back';
+    bn.textContent=(p===PAGES.length-1&&cfg.flow)?(S.idx>0?'Kembali ke Tantangan ▶':'Mulai Tantangan ▶'):'Next ▶';
+    bb.disabled=(p===0&&!cfg.flow);bn.disabled=(p===PAGES.length-1&&!cfg.flow);
+    if(PAGES[p].tab===3)initCalc(sheet);
+  }
+  function goto(n){
+    if(n===p)return;const old=PAGES[p].tab;const dir=n>p?1:-1;p=n;AU.page();render(dir,PAGES[p].tab!==old);
+  }
+  bb.onclick=()=>{if(p>0)goto(p-1);else if(cfg.flow)cfg.onStart&&cfg.onStart()};
+  bn.onclick=()=>{if(p<PAGES.length-1)goto(p+1);else if(cfg.flow)cfg.onEnd&&cfg.onEnd()};
+  render(1,false);
+  return{goto,render:()=>render(1,false),set:n=>{p=n;render(1,false)}};
+}
+let bookFlow=null,bookOv=null;
+function openJournal(){
+  if(!GAME_SCREENS.includes(document.body.dataset.scr))return;
+  if(!bookOv)bookOv=createBook($('#bookOv'),{flow:false,start:1});else bookOv.render();
+  $('#jOverlay').classList.add('on');AU.page();
+}
+function closeJournal(){$('#jOverlay').classList.remove('on')}
+$('#hJournal').onclick=()=>$('#jOverlay').classList.contains('on')?closeJournal():openJournal();
+$('#jClose').onclick=closeJournal;
+
+/* ============ CERITA ============ */
+const SC=[
+{bg:'bedroom',place:'Kamar Tidur • Arcadia Bay • 06.42',chars:[],
+ lines:[
+  {t:'Hujan tak berhenti sejak semalam. Arcadia Bay terdengar seperti radio yang kehilangan sinyal.'},
+  {t:'Di bawah tumpukan foto polaroid milikmu, ada sesuatu yang belum pernah kamu lihat: sebuah buku catatan bersampul biru, tanpa nama.'},
+  {s:'Kamu',t:'“Sejak kapan ini ada di mejaku?”'},
+  {t:'Di sampulnya tertulis tangan: “KEUANGAN — jangan percaya angka yang tampak kecil.” Seekor kupu-kupu biru hinggap di kaca jendela, lalu menghilang.'}],
+ ch:{q:'Apa yang akan kamu lakukan?',opts:[
+  {k:'open',t:'Buka halaman pertamanya',r:'Halaman pertama berisi soal tabungan seorang gadis bernama Rina, dan di pinggirnya ada coretan: “Selesaikan, atau waktu akan terus berulang.” Kepalamu berdenyut.'},
+  {k:'bag',t:'Simpan di tas, buka nanti',r:'Kamu menyelipkan buku itu ke tas. Anehnya, sampulnya terasa hangat, seolah ia sudah menunggu sejak lama.'}]}},
+{bg:'school',place:'Arcadia Bay High • Jam Istirahat',chars:[{who:'you',x:470},{who:'dio',x:1080}],
+ lines:[
+  {t:'Lorong sekolah dipenuhi bau hujan dan kertas basah.'},
+  {s:'Dio',t:'“Kamu kelihatan seperti baru lihat hantu. Eh, itu buku apa?”'},
+  {s:'Kamu',t:'“Entahlah... catatan keuangan? Isinya soal bunga tunggal dan bunga majemuk.”'},
+  {s:'Dio',t:'“Aduh, aku lagi nabung buat kamera analog. Katanya uangku akan ‘berbunga’, tapi aku nggak ngerti bedanya.”'},
+  {t:'Tiba-tiba lonceng sekolah berdentang aneh. Jam di dinding berputar mundur dan dunia seperti menahan napas.'},
+  {s:'Kamu',t:'“Aku... bisa memutar waktu lagi?”'}],
+ ch:{q:'Bagaimana kamu menjawab Dio?',opts:[
+  {k:'share',t:'Ceritakan soal buku dan kekuatanmu',r:'Dio terdiam, lalu tersenyum tipis. “Kalau begitu jangan sampai salah hitung. Satu kesalahan kecil bisa mengubah segalanya, kan?”'},
+  {k:'secret',t:'Rahasiakan dulu, ajak ke perpustakaan',r:'Dio mengangkat alis tapi mengangguk. “Oke. Tapi nanti kamu harus cerita semuanya.”'}]}},
+{bg:'library',place:'Perpustakaan Tua • Sepulang Sekolah',chars:[{who:'you',x:400},{who:'laras',x:1180}],
+ lines:[
+  {t:'Perpustakaan di ujung sekolah. Cahaya lampu kuning berpendar di antara rak-rak buku.'},
+  {s:'Bu Laras',t:'“Buku biru itu... sudah lama tak ada yang menemukannya. Halaman-halamannya baru utuh bila pemiliknya menjawab semua tantangan hitungnya.”'},
+  {s:'Bu Laras',t:'“Pelajari jurnalnya dulu. Setiap angka punya efek kupu-kupu: keputusan kecil hari ini bisa mengubah saldo, bahkan masa depanmu.”'},
+  {s:'Kamu',t:'“Aku hanya punya satu kesempatan memutar waktu. Aku harus memakainya dengan bijak.”'}],
+ ch:{q:'Dari mana kamu mulai?',opts:[
+  {k:'goal',t:'Baca tujuan investigasi dulu',r:'Kamu membuka halaman tujuan. Tulisan tangannya rapi, seperti ditulis seseorang yang ingin kamu berhasil.'},
+  {k:'read',t:'Langsung baca materi di jurnal',r:'Kamu membolak-balik jurnal. Rumus-rumus tertulis seperti sandi yang menunggu dipecahkan.'}]}}
+];
+const sc={i:0,l:0,lines:[],typing:false,timer:null,full:''};
+function startStory(){showScene(0,false)}
+function replyFor(i){const c=SC[i].ch,k=S.choices['c'+i];if(!c||!k)return null;const o=c.opts.find(x=>x.k===k);return o?o.r:null}
+function showScene(i,end){
+  sc.i=i;const s=SC[i];setBg(s.bg,s.chars);$('#place').textContent=s.place;
+  sc.lines=s.lines.slice();const r=replyFor(i);
+  if(end&&r)sc.lines.push({t:r});
+  sc.l=end?sc.lines.length-1:0;renderLine();
+}
+function renderLine(){
+  const ln=sc.lines[sc.l],t=$('#dtext');
+  $('#spk').textContent=ln.s||'';t.classList.toggle('narr',!ln.s);
+  $('#choices').innerHTML='';
+  sc.full=ln.t;clearInterval(sc.timer);t.textContent='';let k=0;sc.typing=true;
+  sc.timer=setInterval(()=>{k+=2;t.textContent=sc.full.slice(0,k);if(k>=sc.full.length){clearInterval(sc.timer);sc.typing=false}},20);
+  $('#sNext').disabled=false;
+}
+function finishTyping(){clearInterval(sc.timer);sc.typing=false;$('#dtext').textContent=sc.full}
+function showChoices(){
+  const c=SC[sc.i].ch,box=$('#choices');box.innerHTML=`<div class="q">${c.q}</div>`;
+  c.opts.forEach(o=>{
+    const b=document.createElement('button');b.className='chbtn';b.textContent=o.t;
+    b.onclick=()=>{
+      S.choices['c'+sc.i]=o.k;save();AU.pick();spawnBf({orange:true,size:34});
+      sc.lines.push({t:o.r});sc.l=sc.lines.length-1;renderLine();
+    };
+    box.appendChild(b);
+  });
+  $('#sNext').disabled=true;
+}
+function storyNext(){
+  if(sc.typing){finishTyping();return}
+  if(sc.l<sc.lines.length-1){sc.l++;renderLine();return}
+  const hasChoice=SC[sc.i].ch&&!S.choices['c'+sc.i];
+  if(hasChoice){showChoices();return}
+  if(sc.i<SC.length-1){AU.page();showScene(sc.i+1,false)}
+  else go('journal',{title:'Chapter 2',sub:'The Journal'});
+}
+function storyBack(){
+  if(sc.typing)finishTyping();
+  if(sc.l>0){sc.l--;renderLine()}
+  else if(sc.i>0)showScene(sc.i-1,true);
+  else go('menu');
+}
+$('#sNext').onclick=storyNext;$('#sBack').onclick=storyBack;$('#dtext').onclick=()=>{if(sc.typing)finishTyping()};
+document.addEventListener('keydown',e=>{
+  if(document.body.dataset.scr!=='story'||$('#jOverlay').classList.contains('on'))return;
+  if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){if(!$('#sNext').disabled){e.preventDefault();storyNext()}}
+  if(e.key==='ArrowLeft'){e.preventDefault();storyBack()}
+});
+
+/* ============ KUIS ============ */
+const QZ=[
+{lvl:'Mudah',topic:'Bunga Tunggal',bg:'school',loc:'Arcadia Bay High • Kelas Ekonomi',
+ q:'Dio penasaran: “Kenapa disebut <b>bunga tunggal</b>?” Penjelasan yang paling tepat tentang bunga tunggal adalah ...',
+ o:['Bunga dihitung dari jumlah akhir periode sebelumnya sehingga terus membesar','Bunga dihitung hanya dari bunga periode sebelumnya','Bunga dihitung dari modal yang terus bertambah setiap periode','Bunga dihitung dari modal awal saja sehingga besarnya sama setiap periode','Bunga dihitung dari selisih modal awal dan jumlah akhir'],a:3,
+ e:`<p>Pada <b>bunga tunggal</b>, bunga setiap periode dihitung <b>hanya dari modal awal (M)</b>. Karena modal awal tidak berubah, besar bunga tiap periode selalu sama:</p><div class="calc">B = M × i × t</div><p>Pilihan lain menggambarkan <b>bunga majemuk</b> (bunga dihitung dari modal ditambah bunga sebelumnya).</p>`},
+{lvl:'Mudah',topic:'Bunga Tunggal',bg:'library',loc:'Perpustakaan • Tabungan Kamera',
+ q:'Kamu menabung untuk membeli kamera analog impian di Koperasi Sekolah Arcadia Bay: <b>Rp1.500.000</b> dengan bunga tunggal <b>4% per tahun</b> selama <b>2 tahun</b>. Besar bunga yang kamu peroleh adalah ...',
+ o:['Rp60.000','Rp90.000','Rp120.000','Rp150.000','Rp1.620.000'],a:2,
+ e:`<div class="calc">Diketahui: M = 1.500.000; i = 4% = 0,04; t = 2 tahun<br>B = M × i × t<br>B = 1.500.000 × 0,04 × 2<br>B = 60.000 × 2 = <b>120.000</b></div><p>Jadi bunganya <b>Rp120.000</b>. (Rp1.620.000 adalah jumlah akhir A = M + B, bukan bunga.)</p>`},
+{lvl:'Sedang',topic:'Bunga Tunggal',bg:'school',loc:'Ruang Klub Fotografi',
+ q:'Kas Klub Fotografi sebesar <b>Rp3.000.000</b> disimpan dengan bunga tunggal <b>6% per tahun</b>. Setelah beberapa tahun, jumlahnya menjadi <b>Rp3.540.000</b>. Berapa lama kas itu disimpan?',
+ o:['2 tahun','3 tahun','4 tahun','5 tahun','6 tahun'],a:1,
+ e:`<div class="calc">Bunga: B = A − M = 3.540.000 − 3.000.000 = 540.000<br>B = M × i × t<br>540.000 = 3.000.000 × 0,06 × t<br>540.000 = 180.000 × t<br>t = 540.000 : 180.000 = <b>3</b></div><p>Jadi lama penyimpanannya <b>3 tahun</b>.</p>`},
+{lvl:'Sedang',topic:'Bunga Tunggal',bg:'bedroom',loc:'Kamar Dio • Persiapan Pameran',
+ q:'Untuk biaya pameran foto, Dio menyimpan <b>Rp2.400.000</b> dengan bunga tunggal <b>10% per tahun</b> selama <b>9 bulan</b>. Jumlah uang Dio pada akhir 9 bulan adalah ...',
+ o:['Rp2.520.000','Rp2.640.000','Rp2.460.000','Rp180.000','Rp2.580.000'],a:4,
+ e:`<div class="calc">M = 2.400.000; i = 10% per tahun = 0,10; t = 9 bulan = 9/12 tahun = 0,75 tahun<br>B = M × i × t = 2.400.000 × 0,10 × 0,75<br>B = 240.000 × 0,75 = 180.000<br>A = M + B = 2.400.000 + 180.000 = <b>2.580.000</b></div><p>Perhatikan: waktu harus disamakan dengan satuan suku bunga (tahun). Rp180.000 hanyalah bunganya, bukan jumlah akhir.</p>`},
+{lvl:'Sulit',topic:'Bunga Tunggal',bg:'bay',loc:'Tebing Mercusuar • Halaman Buku Biru',
+ q:'Halaman buku biru berbunyi: “Setelah <b>4 tahun</b>, tabungan dengan bunga tunggal <b>5% per tahun</b> menjadi <b>Rp6.000.000</b>.” Modal awal tabungan itu adalah ...',
+ o:['Rp5.000.000','Rp4.800.000','Rp5.200.000','Rp5.500.000','Rp5.700.000'],a:0,
+ e:`<div class="calc">A = M + M × i × t = M(1 + i × t)<br>6.000.000 = M(1 + 0,05 × 4)<br>6.000.000 = M × 1,2<br>M = 6.000.000 : 1,2 = <b>5.000.000</b></div><p>Cek: bunga = 5.000.000 × 0,05 × 4 = 1.000.000, sehingga A = 5.000.000 + 1.000.000 = 6.000.000 ✔</p>`},
+{lvl:'Mudah',topic:'Bunga Majemuk',bg:'bay',loc:'Tepi Pantai Arcadia Bay',
+ q:'Kupu-kupu biru menuntunmu ke tepi pantai. Dio bertanya, “Kalau menabung lebih dari satu tahun, kenapa <b>bunga majemuk</b> memberi hasil lebih besar daripada bunga tunggal dengan suku bunga sama?” Jawaban yang tepat adalah ...',
+ o:['Karena suku bunganya otomatis naik setiap tahun','Karena bunga tiap periode dihitung dari modal ditambah bunga periode-periode sebelumnya','Karena modal awal dikalikan dua setiap periode','Karena bunga hanya dihitung pada akhir periode terakhir','Karena bunga majemuk tidak bergantung pada lama waktu'],a:1,
+ e:`<p>Pada bunga majemuk, bunga yang sudah didapat <b>ikut dibungakan lagi</b> (bunga berbunga). Dasar perhitungan bunga bertambah tiap periode, sehingga:</p><div class="calc">A = M(1 + i)<sup>t</sup></div><p>Untuk t &gt; 1 periode, hasilnya lebih besar daripada A = M(1 + i × t) pada bunga tunggal. Suku bunganya tetap; yang bertambah adalah <b>dasar perhitungannya</b>.</p>`},
+{lvl:'Mudah',topic:'Bunga Majemuk',bg:'school',loc:'Koperasi Sekolah',
+ q:'Dio menabung <b>Rp1.000.000</b> dengan bunga majemuk <b>10% per tahun</b> selama <b>2 tahun</b>. Jumlah uang akhirnya adalah ...',
+ o:['Rp1.100.000','Rp1.200.000','Rp1.220.000','Rp1.331.000','Rp1.210.000'],a:4,
+ e:`<div class="calc">A = M(1 + i)<sup>t</sup> = 1.000.000 × (1 + 0,10)<sup>2</sup><br>(1,1)<sup>2</sup> = 1,1 × 1,1 = 1,21<br>A = 1.000.000 × 1,21 = <b>1.210.000</b></div><p>Bandingkan: bunga tunggal hanya memberi Rp1.200.000. Selisih Rp10.000 berasal dari “bunga atas bunga” (10% × Rp100.000).</p>`},
+{lvl:'Sedang',topic:'Bunga Majemuk',bg:'library',loc:'Perpustakaan • Dana Pameran Foto',
+ q:'Dana pameran foto sebesar <b>Rp4.000.000</b> disimpan di bank dengan bunga majemuk <b>5% per tahun</b> selama <b>3 tahun</b>. Jumlah uang pada akhir tahun ke-3 adalah ...',
+ o:['Rp4.600.000','Rp4.620.500','Rp4.650.000','Rp4.630.500','Rp4.800.000'],a:3,
+ e:`<div class="calc">A = M(1 + i)<sup>t</sup> = 4.000.000 × (1,05)<sup>3</sup><br>(1,05)<sup>2</sup> = 1,05 × 1,05 = 1,1025<br>(1,05)<sup>3</sup> = 1,1025 × 1,05 = 1,157625<br>A = 4.000.000 × 1,157625 = <b>4.630.500</b></div><p>Bunganya B = A − M = 630.500. Jika bunga tunggal, hasilnya hanya Rp4.600.000 (4.000.000 × 1,15).</p>`},
+{lvl:'Sulit',topic:'Bunga Majemuk',bg:'bedroom',loc:'Kamar • Rencana Keuangan',
+ q:'Sebuah koperasi memberi bunga majemuk <b>12% per tahun</b> yang dihitung <b>setiap semester</b>. Jika kamu menabung <b>Rp5.000.000</b> selama <b>2 tahun</b>, jumlah uangmu menjadi ... (dibulatkan ke rupiah terdekat)',
+ o:['Rp6.200.000','Rp6.272.000','Rp6.312.385','Rp6.000.000','Rp7.867.597'],a:2,
+ e:`<div class="calc">Periode = semester → i = 12% : 2 = 6% = 0,06 per semester<br>t = 2 tahun × 2 = 4 semester<br>A = 5.000.000 × (1,06)<sup>4</sup><br>(1,06)<sup>2</sup> = 1,1236<br>(1,06)<sup>4</sup> = 1,1236 × 1,1236 = 1,26247696<br>A = 5.000.000 × 1,26247696 = 6.312.384,8 ≈ <b>6.312.385</b></div><p>Jebakan umum: memakai i = 12% dengan t = 4 (hasil Rp7.867.597) atau t = 2 (hasil Rp6.272.000). Suku bunga dan waktu harus memakai satuan periode yang sama.</p>`},
+{lvl:'Sulit',topic:'Perbandingan',bg:'bay',loc:'Mercusuar • Dua Garis Waktu',
+ q:'Dalam dua garis waktu berbeda, Rina menabung <b>Rp10.000.000</b> dengan bunga <b>tunggal</b> 8% per tahun, sedangkan Andi menabung jumlah yang sama dengan bunga <b>majemuk</b> 8% per tahun. Setelah <b>3 tahun</b>, selisih jumlah uang akhir Andi dan Rina adalah ...',
+ o:['Rp197.120','Rp97.120','Rp157.120','Rp247.120','Rp2.597.120'],a:0,
+ e:`<div class="calc"><b>Rina (tunggal):</b> B = 10.000.000 × 0,08 × 3 = 2.400.000 → A = <b>12.400.000</b><br><b>Andi (majemuk):</b> (1,08)<sup>2</sup> = 1,1664; (1,08)<sup>3</sup> = 1,1664 × 1,08 = 1,259712<br>A = 10.000.000 × 1,259712 = <b>12.597.120</b><br><b>Selisih</b> = 12.597.120 − 12.400.000 = <b>197.120</b></div><p>Rp2.597.120 adalah bunga majemuk Andi, bukan selisihnya. Inilah efek kupu-kupu: perbedaan metode kecil di awal menghasilkan perbedaan nyata di akhir.</p>`}
+];
+const qs={answered:false,wrong:[],waiting:false};
+function renderDots(){
+  $('#qDots').innerHTML=QZ.map((_,k)=>`<div class="dot ${S.results[k]===true?'ok':S.results[k]===false?'no':''} ${k===S.idx?'cur':''}"></div>`).join('');
+}
+function renderQ(){
+  if(S.idx>=QZ.length){show('result');return}
+  const q=QZ[S.idx];setBg(q.bg,[]);
+  qs.wrong=[];qs.waiting=false;qs.answered=S.results[S.idx]!==undefined;
+  $('#qNum').textContent=`Question ${S.idx+1}/${QZ.length}`;
+  $('#qBadges').innerHTML=`<span class="badge ${q.lvl}">${q.lvl}</span><span class="badge">${q.topic}</span>`;
+  $('#qLoc').textContent='📍 '+q.loc;$('#qText').innerHTML=q.q;
+  renderDots();drawOpts();$('#qFb').innerHTML='';updHud();
+  if(qs.answered)showExplain(S.picks[S.idx]);
+  $('#qFb').scrollIntoView&&0;
+  $('#quiz').scrollTop=0;
+}
+function drawOpts(){
+  const q=QZ[S.idx],box=$('#qOpts');box.innerHTML='';
+  q.o.forEach((txt,i)=>{
+    const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="l">${LET[i]}</span><span>${txt}</span>`;
+    if(qs.answered){
+      b.disabled=true;
+      if(i===q.a)b.classList.add('correct');
+      else if(i===S.picks[S.idx])b.classList.add('wrong');
+    }else if(qs.wrong.includes(i)){b.disabled=true;b.classList.add('wrong','gone')}
+    else if(qs.waiting)b.disabled=true;
+    b.onclick=()=>pick(i);box.appendChild(b);
+  });
+}
+function pick(i){
+  if(qs.answered||qs.waiting)return;const q=QZ[S.idx];AU.pick();
+  if(i===q.a){finalize(i,true);return}
+  if(!S.rewindUsed){
+    qs.wrong.push(i);qs.waiting=true;drawOpts();AU.wrong();
+    $('#qFb').innerHTML=`<div class="fbbox no"><b>Garis waktu bergetar... jawabanmu belum tepat.</b><p>Kamu masih punya <b>1× TIME REWIND</b>. Putar waktu untuk mencoba lagi, atau lanjutkan dan lihat pembahasannya.</p></div>
+    <div class="btnrow" style="margin-top:0;justify-content:flex-start"><button class="btn primary" id="bRew">⏪ Time Rewind</button><button class="btn" id="bSkip">Lanjut &amp; lihat pembahasan</button></div>`;
+    $('#bRew').onclick=doRewind;
+    $('#bSkip').onclick=()=>finalize(i,false);
+    return;
+  }
+  finalize(i,false);
+}
+function doRewind(){
+  S.rewindUsed=true;save();updHud();AU.rewind();
+  const fx=$('#rewindFx');fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');
+  burst(6);
+  setTimeout(()=>{qs.waiting=false;$('#qFb').innerHTML='';drawOpts();toast('Waktu diputar ulang — pilih jawaban lain!')},650);
+  setTimeout(()=>fx.classList.remove('on'),1450);
+}
+function finalize(i,ok){
+  const q=QZ[S.idx];qs.answered=true;qs.waiting=false;
+  S.results[S.idx]=ok;S.picks[S.idx]=i;if(ok)S.score+=10;save();
+  ok?(AU.correct(),burst(9)):(AU.wrong(),burst(3,true));
+  drawOpts();renderDots();updHud();showExplain(i);
+  setTimeout(()=>{const f=$('#qFb');f.scrollIntoView&&f.scrollIntoView({behavior:'smooth',block:'nearest'})},120);
+}
+const OKMSG=['Garis waktu stabil. Kupu-kupu biru berputar tenang.','Tepat! Satu keputusan kecil, satu masa depan yang lebih cerah.','Hitunganmu presisi. Waktu mengangguk setuju.'];
+const NOMSG=['Garis waktu bergetar, tapi kamu bisa belajar dari pembahasan di bawah.','Belum tepat. Perhatikan lagi rumus dan satuan waktunya.','Sebuah kupu-kupu jatuh... tapi cerita belum berakhir.'];
+function showExplain(pick){
+  const q=QZ[S.idx],ok=S.results[S.idx];
+  const msg=(ok?OKMSG:NOMSG)[S.idx%3];
+  const last=S.idx===QZ.length-1;
+  $('#qFb').innerHTML=`<div class="fbbox ${ok?'ok':'no'}"><b>${ok?'✔ Benar! +10 poin':'✘ Kurang tepat. +0 poin'}</b><p>${msg}</p></div>
+  <div class="pembahasan"><h4>📖 Pembahasan — Jawaban benar: ${LET[q.a]}. ${q.o[q.a]}</h4>${q.e}</div>
+  <div class="btnrow" style="justify-content:flex-end"><button class="btn primary" id="qNext">${last?'Lihat Hasil ▶':'Next Question ▶'}</button></div>`;
+  $('#qNext').onclick=()=>{
+    if(last){S.idx=QZ.length;save();go('result',{title:'Chapter 3',sub:'Hasil Investigasi'})}
+    else{S.idx++;save();AU.page();renderQ()}
+  };
+}
+$('#qBack').onclick=()=>go('journal');
+
+/* ============ HASIL ============ */
+function predicate(p){
+  if(p>=90)return{n:'Master of Time',d:'Sangat Baik',e:'Garis waktu stabil. Kupu-kupu biru berputar tenang di atas Arcadia Bay. Kamu paham bahwa bunga majemuk adalah efek kupu-kupu dalam keuangan: perubahan kecil yang berlipat seiring waktu.'};
+  if(p>=75)return{n:'Time Walker',d:'Baik',e:'Garis waktu hampir sempurna. Ada retakan kecil, tetapi buku biru terbuka hampir seluruhnya. Sedikit latihan lagi dan kamu siap.'};
+  if(p>=60)return{n:'Butterfly Apprentice',d:'Cukup',e:'Garis waktu masih bergetar. Beberapa halaman buku masih buram. Baca jurnal sekali lagi, lalu coba ulang tantangannya.'};
+  return{n:'Lost in Time',d:'Perlu Belajar Lagi',e:'Garis waktu rapuh dan hujan belum reda. Buka kembali jurnal, perhatikan rumus dan satuan waktunya, lalu coba lagi. Setiap percobaan membuatmu lebih kuat.'};
+}
+function renderResult(){
+  setBg('bay',[]);
+  const ok=S.results.filter(Boolean).length,no=QZ.length-ok,pct=Math.round(ok/QZ.length*100),pr=predicate(pct);
+  $('#rScore').textContent=`${S.score} / ${QZ.length*10}`;$('#rOk').textContent=ok;$('#rNo').textContent=no;$('#rPct').textContent=pct+'%';
+  $('#rRew').textContent=S.rewindUsed?'Sudah dipakai':'Tidak dipakai';
+  $('#ringTxt').textContent=pct+'%';
+  const ring=$('#ring');ring.style.setProperty('--p',0);setTimeout(()=>ring.style.setProperty('--p',pct),150);
+  $('#pred').textContent=`${pr.n} — ${pr.d}`;
+  const dio=S.choices.c1==='share'?'Dio menyalin catatanmu dan mulai menabung dengan rencana yang jelas.':'Kamu menyimpan rahasia ini sendirian, tetapi berjanji menceritakannya pada Dio.';
+  const rw=S.rewindUsed?'Kamu memakai Time Rewind sekali.':'Kamu menuntaskan semuanya tanpa memutar waktu.';
+  $('#epi').textContent=`${pr.e} ${dio} ${rw}`;
+  $('#review').innerHTML=QZ.map((_,k)=>`<span class="${S.results[k]?'y':'n'}">Q${k+1} ${S.results[k]?'✔':'✘'}</span>`).join('');
+  if(pct>=75)burst(10);
+}
+$('#rBack').onclick=()=>go('journal');
+$('#rRetry').onclick=()=>{S.idx=0;S.score=0;S.results=[];S.picks=[];S.rewindUsed=false;save();go('quiz',{title:'Chapter 3',sub:'Putar Ulang Garis Waktu'})};
+$('#rCont').onclick=()=>go('reflect',{title:'Chapter 4',sub:'After the Storm'});
+
+/* ============ REFLEKSI ============ */
+const RQ=['Apa perbedaan utama antara bunga tunggal dan bunga majemuk?','Materi apa yang paling mudah kamu pahami?','Bagian mana yang masih membuatmu kesulitan?','Bagaimana penerapan bunga tunggal dan bunga majemuk dalam kehidupan sehari-hari?','Apakah game ini membantumu memahami materi? Jelaskan alasannya.'];
+function renderReflect(){
+  setBg('bay',[],.12);
+  $('#rfList').innerHTML=RQ.map((q,k)=>`<div class="rf"><label for="rf${k}">${k+1}. ${q}</label><textarea id="rf${k}" placeholder="Tulis jawabanmu di sini..."></textarea></div>`).join('');
+  RQ.forEach((_,k)=>{const t=$('#rf'+k);t.value=REF['r'+k]||'';t.addEventListener('input',()=>{REF['r'+k]=t.value})});
+  $('#endCard').classList.remove('glow');
+}
+$('#fSave').onclick=()=>{
+  const any=RQ.some((_,k)=>(REF['r'+k]||'').trim());
+  if(!any){toast('Isi minimal satu jawaban dulu ya.');return}
+  const ok=lsSet(RKEY,REF);AU.correct();burst(8);
+  toast(ok?'Refleksi tersimpan ✔':'Refleksi tersimpan untuk sesi ini ✔');
+  $('#endCard').classList.add('glow');
+  setTimeout(()=>$('#endCard').scrollIntoView({behavior:'smooth',block:'center'}),200);
+};
+$('#fBack').onclick=()=>go('result');
+$('#fMenu').onclick=()=>go('menu');
+
+/* ============ NAVIGASI & ENTER ============ */
+const ENTER={
+  menu(){setBg('bay',[],.25);$('#mResume').style.display=(S.started&&GAME_SCREENS.includes(S.stage))?'':'none'},
+  howto(){setBg('bedroom',[],.6)},
+  objectives(){setBg('library',[],.4);$('#objSheet').innerHTML=OBJ_HTML},
+  story(){startStory()},
+  journal(){
+    setBg('library',[],.4);
+    const start=S.choices.c2==='read'?1:0;
+    if(!bookFlow)bookFlow=createBook($('#bookFlow'),{flow:true,start,
+      onStart:()=>go('story',null,()=>showScene(SC.length-1,true)),
+      onEnd:()=>S.idx>=QZ.length?go('result',{title:'Chapter 3',sub:'Hasil Investigasi'}):go('quiz',{title:'Chapter 3',sub:'The Butterfly Effect Challenge'})});
+    else bookFlow.set(start);
+  },
+  quiz(){renderQ()},
+  result(){renderResult()},
+  reflect(){renderReflect()}
+};
+$('#mStart').onclick=()=>{
+  const begin=()=>{S=defState();S.started=true;S.stage='story';save();go('story',{title:'Chapter 1',sub:'Arcadia Bay'})};
+  if(S.started&&S.results.length>0&&!confirm('Mulai game baru? Skor dan progres sebelumnya akan direset (refleksi tetap tersimpan).'))return;
+  begin();
+};
+$('#mResume').onclick=()=>{
+  const st=S.stage;
+  if(st==='story')go('story',{title:'Chapter 1',sub:'Arcadia Bay'});
+  else if(st==='journal')go('journal',{title:'Chapter 2',sub:'The Journal'});
+  else if(st==='quiz')go('quiz',{title:'Chapter 3',sub:'The Butterfly Effect Challenge'});
+  else if(st==='result')go('result');
+  else go('reflect');
+};
+$('#mObj').onclick=()=>go('objectives');
+$('#mHow').onclick=()=>go('howto');
+$('#hwBack').onclick=()=>go('menu');
+$('#obBack').onclick=()=>go('menu');
+$('#hMenu').onclick=()=>go('menu');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeJournal()});
+
+// inisialisasi
+show('menu');
+})();
+</script>
+</body>
+</html>
